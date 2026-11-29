@@ -558,21 +558,14 @@ html.lenis,
   align-items: start;
 }
 
-.programs-grid::before {
-  content: "";
+.programs-connector {
   position: absolute;
-  top: 40px;
-  bottom: 40px;
+  top: 0;
+  bottom: 0;
   left: 50%;
-  width: 2px;
+  width: 1720px;
+  height: 100%;
   transform: translateX(-50%);
-  background-image: repeating-linear-gradient(
-    to bottom,
-    rgba(18, 55, 42, 0.22) 0,
-    rgba(18, 55, 42, 0.22) 8px,
-    transparent 8px,
-    transparent 16px
-  );
   pointer-events: none;
   z-index: 0;
 }
@@ -693,8 +686,27 @@ html.lenis,
     padding-inline: 8px;
   }
 
+  .programs-connector {
+    display: none;
+  }
+
   .programs-grid::before {
-    left: 24px;
+    content: "";
+    position: absolute;
+    top: -16px;
+    bottom: 24px;
+    left: 50%;
+    width: 2px;
+    transform: translateX(-50%);
+    background-image: repeating-linear-gradient(
+      to bottom,
+      rgba(18, 55, 42, 0.25) 0,
+      rgba(18, 55, 42, 0.25) 7px,
+      transparent 7px,
+      transparent 14px
+    );
+    pointer-events: none;
+    z-index: 0;
   }
 
   .program-card:nth-child(odd) {
@@ -978,4 +990,49 @@ html.lenis,
     gap: 24px 16px;
     width: 100%;
   }
+}
+
+/* ==========================================================================
+   AMBIENT SOFT BACKGROUND & GLASSMORPHISM LAYER (ANTI-POLOS)
+   ========================================================================== */
+.programs-overview {
+  position: relative;
+  background-color: #f7f9f8;
+  background-image:
+    radial-gradient(circle at 12% 22%, rgba(18, 55, 42, 0.065) 0%, transparent 45%),
+    radial-gradient(circle at 88% 76%, rgba(178, 146, 82, 0.065) 0%, transparent 48%);
+}
+
+.programs-detail {
+  position: relative;
+  background-color: #fbfcfb;
+  background-image:
+    radial-gradient(circle at 86% 18%, rgba(18, 55, 42, 0.06) 0%, transparent 46%),
+    radial-gradient(circle at 14% 82%, rgba(18, 55, 42, 0.055) 0%, transparent 44%);
+}
+
+.program-card {
+  background: rgba(255, 255, 255, 0.76);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 18px 38px -12px rgba(18, 55, 42, 0.09),
+    0 0 0 1px rgba(18, 55, 42, 0.06);
+}
+
+.detail-row__media {
+  padding: 10px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 20px 42px -14px rgba(18, 55, 42, 0.1),
+    0 0 0 1px rgba(18, 55, 42, 0.06);
+}
+
+.detail-row__img {
+  border-radius: 14px;
 }
