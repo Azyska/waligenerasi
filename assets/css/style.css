@@ -1003,3 +1003,69 @@ html.lenis,
 .detail-row__img {
   border-radius: 14px;
 }
+
+
+/* ==========================================================================
+   PERBAIKAN RESPONSIF SECTION LOKASI (MOBILE & TABLET)
+   ========================================================================== */
+@media (max-width: 62em) {
+  .location {
+    padding: 60px 0;
+    background-color: #f7f9f8;
+    background-image: radial-gradient(circle at 85% 20%, rgba(18, 55, 42, 0.06) 0%, transparent 50%);
+  }
+
+  .location__wrap {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 22px;
+    padding: 22px;
+    border-radius: 22px;
+    background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.92);
+    box-shadow:
+      0 16px 36px -12px rgba(18, 55, 42, 0.08),
+      0 0 0 1px rgba(18, 55, 42, 0.06);
+  }
+
+  .location__info,
+  .location__frame {
+    flex: none;
+    width: 100%;
+  }
+
+  .location__address-card {
+    margin: 10px 0 18px;
+  }
+
+  .location__address {
+    font-size: 0.9375rem;
+    line-height: 1.65;
+  }
+
+  .location__info .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .location__frame {
+    height: 250px;
+    border-radius: 16px;
+    border: 1px solid rgba(18, 55, 42, 0.12);
+    box-shadow: 0 8px 20px rgba(18, 55, 42, 0.06);
+  }
+}
+
+@media (max-width: 480px) {
+  .location__wrap {
+    margin-inline: 16px;
+    width: calc(100% - 32px);
+    padding: 18px;
+  }
+
+  .location__frame {
+    height: 220px;
+  }
+}
