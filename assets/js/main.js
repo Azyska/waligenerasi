@@ -192,6 +192,44 @@ import { animate, hover, press } from "https://cdn.jsdelivr.net/npm/motion@12/+e
   /* ----------------------------------------------------------------------
      5. REFRESH SETELAH HALAMAN & FONT SELESAI DIMUAT
      ---------------------------------------------------------------------- */
+  var heroImg = document.querySelector(".hero__image");
+  if (heroImg) {
+    gsap.fromTo(heroImg,
+      { scale: 1.12, yPercent: -4 },
+      {
+        scale: 1.12,
+        yPercent: 12,
+        ease: "none",
+        scrollTrigger: {
+          trigger: ".hero",
+          start: "top top",
+          end: "bottom top",
+          scrub: true
+        }
+      }
+    );
+  }
+
+  gsap.utils.toArray(".detail-row__media").forEach(function (mediaBox) {
+    var img = mediaBox.querySelector(".detail-row__img");
+    if (!img) return;
+
+    gsap.fromTo(img,
+      { scale: 1.1, yPercent: -6 },
+      {
+        scale: 1.1,
+        yPercent: 6,
+        ease: "none",
+        scrollTrigger: {
+          trigger: mediaBox,
+          start: "top bottom",
+          end: "bottom top",
+          scrub: true
+        }
+      }
+    );
+  });
+
   window.addEventListener('load', function () {
     ScrollTrigger.refresh();
   });
