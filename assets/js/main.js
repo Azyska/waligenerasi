@@ -232,7 +232,7 @@ import { animate, hover, press } from "https://cdn.jsdelivr.net/npm/motion@12/+e
      ---------------------------------------------------------------------- */
   var mmDetail = gsap.matchMedia();
 
-  // DESKTOP: 1 section terkunci 100dvh, gambar meluncur horizontal kiri/kanan + teks muncul di samping
+  // DESKTOP: 1 section terkunci 100dvh, sinkron 1:1 dengan Lenis (tanpa double-smoothing)
   mmDetail.add("(min-width: 769px)", function () {
     var detailSection = document.querySelector(".programs-detail");
     var rows = gsap.utils.toArray(".programs-detail .detail-row");
@@ -246,12 +246,12 @@ import { animate, hover, press } from "https://cdn.jsdelivr.net/npm/motion@12/+e
       if (idx === 0) {
         row.classList.add("is-active");
         gsap.set(row, { autoAlpha: 1 });
-        gsap.set(media, { xPercent: 0, autoAlpha: 1, scale: 1 });
-        gsap.set(content, { x: 0, autoAlpha: 1 });
+        gsap.set(media, { x: 0, autoAlpha: 1, force3D: true });
+        gsap.set(content, { x: 0, autoAlpha: 1, force3D: true });
       } else {
         gsap.set(row, { autoAlpha: 0 });
-        gsap.set(media, { xPercent: isEven ? -45 : 45, autoAlpha: 0, scale: 0.94 });
-        gsap.set(content, { x: isEven ? 36 : -36, autoAlpha: 0 });
+        gsap.set(media, { x: isEven ? -110 : 110, autoAlpha: 0, force3D: true });
+        gsap.set(content, { x: isEven ? 45 : -45, autoAlpha: 0, force3D: true });
       }
     });
 
@@ -259,9 +259,11 @@ import { animate, hover, press } from "https://cdn.jsdelivr.net/npm/motion@12/+e
       scrollTrigger: {
         trigger: detailSection,
         start: "top top",
-        end: function () { return "+=" + (rows.length * 105) + "%"; },
+        end: function () { return "+=" + (rows.length * 85) + "%"; },
         pin: true,
-        scrub: 0.65,
+        scrub: true,
+        fastScrollEnd: true,
+        preventOverlaps: true,
         anticipatePin: 1,
         onUpdate: function (self) {
           var activeIdx = Math.min(rows.length - 1, Math.floor(self.progress * rows.length));
@@ -274,7 +276,7 @@ import { animate, hover, press } from "https://cdn.jsdelivr.net/npm/motion@12/+e
 
     rows.forEach(function (row, idx) {
       if (idx === 0) {
-        masterTl.to({}, { duration: 0.5 });
+        masterTl.to({}, { duration: 0.35 });
         return;
       }
 
@@ -290,40 +292,58 @@ import { animate, hover, press } from "https://cdn.jsdelivr.net/npm/motion@12/+e
       var stepLabel = "unit-" + idx;
       masterTl.addLabel(stepLabel);
 
-      // Keluar: gambar slide ke samping berlawanan & teks memudar
       masterTl.to(prevMedia, {
-        xPercent: prevEven ? 45 : -45,
+        x: prevEven ? 110 : -110,
         autoAlpha: 0,
-        scale: 0.94,
-        duration: 0.55,
-        ease: "power2.inOut"
+        duration: 0.45,
+        ease: "power2.inOut",
+        force3D: true
       }, stepLabel);
 
       masterTl.to(prevContent, {
-        x: prevEven ? -30 : 30,
+        x: prevEven ? -35 : 35,
         autoAlpha: 0,
-        duration: 0.45,
-        ease: "power2.in"
+        duration: 0.38,
+        ease: "power2.in",
+        force3D: true
       }, stepLabel);
 
       masterTl.set(prevRow, { autoAlpha: 0 });
-      masterTl.set(row, { autoAlpha: 1 }, stepLabel + "+=0.25");
+      masterTl.set(row, { autoAlpha: 1 }, stepLabel + "+=0.22");
 
-      // Masuk: gambar meluncur horizontal dari samping & teks muncul di sampingnya
       masterTl.fromTo(currMedia,
-        { xPercent: currEven ? -50 : 50, autoAlpha: 0, scale: 0.94 },
-        { xPercent: 0, autoAlpha: 1, scale: 1, duration: 0.65, ease: "power3.out" },
-        stepLabel + "+=0.25"
+        { x: currEven ? -110 : 110, autoAlpha: 0, force3D: true },
+        { x: 0, autoAlpha: 1, duration: 0.5, ease: "power2.out", force3D: true },
+        stepLabel + "+=0.22"
       );
 
       masterTl.fromTo(currContent,
-        { x: currEven ? 40 : -40, autoAlpha: 0 },
-        { x: 0, autoAlpha: 1, duration: 0.6, ease: "power3.out" },
-        stepLabel + "+=0.4"
+        { x: currEven ? 45 : -45, autoAlpha: 0, force3D: true },
+        { x: 0, autoAlpha: 1, duration: 0.45, ease: "power2.out", force3D: true },
+        stepLabel + "+=0.32"
       );
 
-      // Jeda baca sebelum lanjut ke unit berikutnya
-      masterTl.to({}, { duration: 0.55 });
+      masterTl.to({}, { duration: 0.4 });
+    });
+
+    // Dukung klik link #detail-... agar langsung menuju unit terkait pada timeline
+    document.querySelectorAll("a[href^="#detail-"]").forEach(function (anchor) {
+      anchor.addEventListener("click", function (e) {
+        var id = anchor.getAttribute("href").slice(1);
+        var targetIdx = rows.findIndex(function (r) { return r.id === id; });
+        if (targetIdx === -1 || !masterTl.scrollTrigger) return;
+
+        e.preventDefault();
+        var st = masterTl.scrollTrigger;
+        var ratio = targetIdx === 0 ? 0.02 : (targetIdx + 0.35) / rows.length;
+        var targetScroll = st.start + (st.end - st.start) * Math.min(0.98, ratio);
+
+        if (lenis) {
+          lenis.scrollTo(targetScroll, { duration: 1.0 });
+        } else {
+          window.scrollTo({ top: targetScroll, behavior: "smooth" });
+        }
+      });
     });
   });
 
