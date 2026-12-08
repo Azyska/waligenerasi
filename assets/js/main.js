@@ -327,7 +327,7 @@ import { animate, hover, press } from "https://cdn.jsdelivr.net/npm/motion@12/+e
     });
 
     // Dukung klik link #detail-... agar langsung menuju unit terkait pada timeline
-    document.querySelectorAll("a[href^="#detail-"]").forEach(function (anchor) {
+    document.querySelectorAll('a[href^="#detail-"]').forEach(function (anchor) {
       anchor.addEventListener("click", function (e) {
         var id = anchor.getAttribute("href").slice(1);
         var targetIdx = rows.findIndex(function (r) { return r.id === id; });
