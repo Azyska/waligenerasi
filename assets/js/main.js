@@ -68,7 +68,6 @@ import { animate, hover, press } from "https://cdn.jsdelivr.net/npm/motion@12/+e
     '.about__story p',
     '.metric-item',
     '.programs-overview .section-head',
-    '.detail-row',
     '.location .section-title',
     '.location__address-card',
     '.location__info > .btn',
@@ -228,24 +227,144 @@ import { animate, hover, press } from "https://cdn.jsdelivr.net/npm/motion@12/+e
     );
   }
 
-  gsap.utils.toArray(".detail-row__media").forEach(function (mediaBox) {
-    var img = mediaBox.querySelector(".detail-row__img");
-    if (!img) return;
+  /* ----------------------------------------------------------------------
+     4C. FULL-SCREEN PINNED SHOWCASE — RINCIAN PROGRAM (DESKTOP & MOBILE)
+     ---------------------------------------------------------------------- */
+  var mmDetail = gsap.matchMedia();
 
-    gsap.fromTo(img,
-      { scale: 1.18, yPercent: -12 },
-      {
-        scale: 1.18,
-        yPercent: 12,
-        ease: "none",
-        scrollTrigger: {
-          trigger: mediaBox,
-          start: "top bottom",
-          end: "bottom top",
-          scrub: 0.4
+  // DESKTOP: 1 section terkunci 100dvh, gambar meluncur horizontal kiri/kanan + teks muncul di samping
+  mmDetail.add("(min-width: 769px)", function () {
+    var detailSection = document.querySelector(".programs-detail");
+    var rows = gsap.utils.toArray(".programs-detail .detail-row");
+    if (!detailSection || !rows.length) return;
+
+    rows.forEach(function (row, idx) {
+      var media = row.querySelector(".detail-row__media");
+      var content = row.querySelector(".detail-row__content");
+      var isEven = idx % 2 === 1;
+
+      if (idx === 0) {
+        row.classList.add("is-active");
+        gsap.set(row, { autoAlpha: 1 });
+        gsap.set(media, { xPercent: 0, autoAlpha: 1, scale: 1 });
+        gsap.set(content, { x: 0, autoAlpha: 1 });
+      } else {
+        gsap.set(row, { autoAlpha: 0 });
+        gsap.set(media, { xPercent: isEven ? -45 : 45, autoAlpha: 0, scale: 0.94 });
+        gsap.set(content, { x: isEven ? 36 : -36, autoAlpha: 0 });
+      }
+    });
+
+    var masterTl = gsap.timeline({
+      scrollTrigger: {
+        trigger: detailSection,
+        start: "top top",
+        end: function () { return "+=" + (rows.length * 105) + "%"; },
+        pin: true,
+        scrub: 0.65,
+        anticipatePin: 1,
+        onUpdate: function (self) {
+          var activeIdx = Math.min(rows.length - 1, Math.floor(self.progress * rows.length));
+          rows.forEach(function (r, i) {
+            r.classList.toggle("is-active", i === activeIdx);
+          });
         }
       }
-    );
+    });
+
+    rows.forEach(function (row, idx) {
+      if (idx === 0) {
+        masterTl.to({}, { duration: 0.5 });
+        return;
+      }
+
+      var prevRow = rows[idx - 1];
+      var prevMedia = prevRow.querySelector(".detail-row__media");
+      var prevContent = prevRow.querySelector(".detail-row__content");
+      var prevEven = (idx - 1) % 2 === 1;
+
+      var currMedia = row.querySelector(".detail-row__media");
+      var currContent = row.querySelector(".detail-row__content");
+      var currEven = idx % 2 === 1;
+
+      var stepLabel = "unit-" + idx;
+      masterTl.addLabel(stepLabel);
+
+      // Keluar: gambar slide ke samping berlawanan & teks memudar
+      masterTl.to(prevMedia, {
+        xPercent: prevEven ? 45 : -45,
+        autoAlpha: 0,
+        scale: 0.94,
+        duration: 0.55,
+        ease: "power2.inOut"
+      }, stepLabel);
+
+      masterTl.to(prevContent, {
+        x: prevEven ? -30 : 30,
+        autoAlpha: 0,
+        duration: 0.45,
+        ease: "power2.in"
+      }, stepLabel);
+
+      masterTl.set(prevRow, { autoAlpha: 0 });
+      masterTl.set(row, { autoAlpha: 1 }, stepLabel + "+=0.25");
+
+      // Masuk: gambar meluncur horizontal dari samping & teks muncul di sampingnya
+      masterTl.fromTo(currMedia,
+        { xPercent: currEven ? -50 : 50, autoAlpha: 0, scale: 0.94 },
+        { xPercent: 0, autoAlpha: 1, scale: 1, duration: 0.65, ease: "power3.out" },
+        stepLabel + "+=0.25"
+      );
+
+      masterTl.fromTo(currContent,
+        { x: currEven ? 40 : -40, autoAlpha: 0 },
+        { x: 0, autoAlpha: 1, duration: 0.6, ease: "power3.out" },
+        stepLabel + "+=0.4"
+      );
+
+      // Jeda baca sebelum lanjut ke unit berikutnya
+      masterTl.to({}, { duration: 0.55 });
+    });
+  });
+
+  // MOBILE: 1 unit per layar, foto tampil besar dulu lalu scale-in mengecil & teks muncul di bawah
+  mmDetail.add("(max-width: 768px)", function () {
+    var rows = gsap.utils.toArray(".programs-detail .detail-row");
+
+    rows.forEach(function (row) {
+      var media = row.querySelector(".detail-row__media");
+      var content = row.querySelector(".detail-row__content");
+      if (!media || !content) return;
+
+      gsap.set(media, { scale: 1.14, y: 28 });
+      gsap.set(content, { autoAlpha: 0, y: 28 });
+
+      var mobileTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: row,
+          start: "top top",
+          end: "+=95%",
+          pin: true,
+          scrub: 0.5,
+          anticipatePin: 1
+        }
+      });
+
+      mobileTl
+        .to(media, {
+          scale: 1,
+          y: 0,
+          duration: 0.55,
+          ease: "power2.out"
+        }, 0)
+        .to(content, {
+          autoAlpha: 1,
+          y: 0,
+          duration: 0.5,
+          ease: "power2.out"
+        }, 0.25)
+        .to({}, { duration: 0.25 });
+    });
   });
 
   window.addEventListener('load', function () {
