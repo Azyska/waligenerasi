@@ -327,43 +327,24 @@ import { animate, hover, press } from "https://cdn.jsdelivr.net/npm/motion@12/+e
     });
   });
 
-  // MOBILE: 1 unit per layar, foto tampil besar dulu lalu scale-in mengecil & teks muncul di bawah
+  // MOBILE: Kembali ke gulir vertikal alami dengan reveal halus tanpa pin
   mmDetail.add("(max-width: 768px)", function () {
-    var rows = gsap.utils.toArray(".programs-detail .detail-row");
-
-    rows.forEach(function (row) {
-      var media = row.querySelector(".detail-row__media");
-      var content = row.querySelector(".detail-row__content");
-      if (!media || !content) return;
-
-      gsap.set(media, { scale: 1.14, y: 28 });
-      gsap.set(content, { autoAlpha: 0, y: 28 });
-
-      var mobileTl = gsap.timeline({
-        scrollTrigger: {
-          trigger: row,
-          start: "top top",
-          end: "+=95%",
-          pin: true,
-          scrub: 0.5,
-          anticipatePin: 1
-        }
-      });
-
-      mobileTl
-        .to(media, {
-          scale: 1,
-          y: 0,
-          duration: 0.55,
-          ease: "power2.out"
-        }, 0)
-        .to(content, {
+    gsap.utils.toArray(".programs-detail .detail-row").forEach(function (row) {
+      gsap.fromTo(row,
+        { autoAlpha: 0, y: 24 },
+        {
           autoAlpha: 1,
           y: 0,
-          duration: 0.5,
-          ease: "power2.out"
-        }, 0.25)
-        .to({}, { duration: 0.25 });
+          duration: 0.7,
+          ease: "power2.out",
+          clearProps: "transform,opacity,visibility",
+          scrollTrigger: {
+            trigger: row,
+            start: "top 90%",
+            once: true
+          }
+        }
+      );
     });
   });
 

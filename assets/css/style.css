@@ -1106,36 +1106,20 @@ html.lenis,
 
 @media (max-width: 768px) {
   .programs-detail {
-    padding: 0;
-    overflow: hidden;
-  }
-
-  .programs-detail > .container {
-    padding-inline: 1.25rem;
+    padding: 40px 0 64px;
   }
 
   .programs-detail .detail-row {
-    min-height: 100dvh;
-    padding: 84px 0 36px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 1.25rem;
+    padding: 28px 0;
   }
 
-  .programs-detail .detail-row__media {
-    flex: none;
-    width: 100%;
-    transform-origin: center top;
-    will-change: transform;
-  }
-
-  .programs-detail .detail-row__img {
-    height: 240px;
-  }
-
+  .programs-detail .detail-row__media,
   .programs-detail .detail-row__content {
     flex: none;
     width: 100%;
+  }
+
+  .programs-detail .detail-row__img {
+    height: 230px;
   }
 }
