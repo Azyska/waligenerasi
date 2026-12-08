@@ -195,16 +195,34 @@ import { animate, hover, press } from "https://cdn.jsdelivr.net/npm/motion@12/+e
   var heroImg = document.querySelector(".hero__image");
   if (heroImg) {
     gsap.fromTo(heroImg,
-      { scale: 1.12, yPercent: -4 },
+      { scale: 1.22, yPercent: -8 },
       {
-        scale: 1.12,
-        yPercent: 12,
+        scale: 1.22,
+        yPercent: 24,
         ease: "none",
         scrollTrigger: {
           trigger: ".hero",
           start: "top top",
           end: "bottom top",
-          scrub: true
+          scrub: 0.4
+        }
+      }
+    );
+  }
+
+  var heroContent = document.querySelector(".hero__content");
+  if (heroContent) {
+    gsap.fromTo(heroContent,
+      { y: 0, opacity: 1 },
+      {
+        y: -55,
+        opacity: 0.35,
+        ease: "none",
+        scrollTrigger: {
+          trigger: ".hero",
+          start: "top top",
+          end: "bottom top",
+          scrub: 0.4
         }
       }
     );
@@ -215,16 +233,16 @@ import { animate, hover, press } from "https://cdn.jsdelivr.net/npm/motion@12/+e
     if (!img) return;
 
     gsap.fromTo(img,
-      { scale: 1.1, yPercent: -6 },
+      { scale: 1.18, yPercent: -12 },
       {
-        scale: 1.1,
-        yPercent: 6,
+        scale: 1.18,
+        yPercent: 12,
         ease: "none",
         scrollTrigger: {
           trigger: mediaBox,
           start: "top bottom",
           end: "bottom top",
-          scrub: true
+          scrub: 0.4
         }
       }
     );
